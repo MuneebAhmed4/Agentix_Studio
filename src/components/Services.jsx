@@ -1,38 +1,32 @@
-import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { fadeUp, stagger, viewportOnce } from '../utils/animations';
+
+const cardStagger = stagger(0.1);
 
 export default function Services() {
-    useEffect(() => {
-        const revealEls = document.querySelectorAll('.services .reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    const siblings = entry.target.parentElement?.querySelectorAll('.reveal');
-                    if (siblings && siblings.length > 1) {
-                        let delay = 0;
-                        siblings.forEach((sib, i) => { if (sib === entry.target) delay = i * 80; });
-                        entry.target.style.transitionDelay = `${delay}ms`;
-                    }
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-        revealEls.forEach(el => observer.observe(el));
-        return () => observer.disconnect();
-    }, []);
-
     return (
         <section className="services" id="services" aria-label="Our services">
             <div className="section-container">
-                <div className="section-header reveal">
+                <motion.div
+                    className="section-header"
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
                     <span className="section-tag">What We Do</span>
                     <h2 className="section-title">End-to-End Digital<br /><span className="gradient-text">Engineering Services</span></h2>
                     <p className="section-sub">From concept to production, we deliver high-performance digital solutions tailored to your business objectives.</p>
-                </div>
+                </motion.div>
 
-                <div className="services-grid">
-                    {/* Service 1 */}
-                    <article className="service-card reveal" id="service-fullstack">
+                <motion.div
+                    className="services-grid"
+                    variants={cardStagger}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
+                    <motion.article className="service-card" id="service-fullstack" variants={fadeUp}>
                         <div className="sc-icon-wrap">
                             <div className="sc-icon">
                                 <svg viewBox="0 0 48 48" fill="none">
@@ -60,10 +54,9 @@ export default function Services() {
                         <div className="sc-tech-tags">
                             <span>React</span><span>Next.js</span><span>Flutter</span><span>Node.js</span><span>AWS</span>
                         </div>
-                    </article>
+                    </motion.article>
 
-                    {/* Service 2 */}
-                    <article className="service-card reveal featured-card" id="service-ai">
+                    <motion.article className="service-card featured-card" id="service-ai" variants={fadeUp}>
                         <div className="featured-badge">Most Requested</div>
                         <div className="sc-icon-wrap">
                             <div className="sc-icon">
@@ -92,10 +85,9 @@ export default function Services() {
                         <div className="sc-tech-tags">
                             <span>GPT-4</span><span>LangChain</span><span>Pinecone</span><span>Python</span><span>FastAPI</span>
                         </div>
-                    </article>
+                    </motion.article>
 
-                    {/* Service 3 */}
-                    <article className="service-card reveal" id="service-design">
+                    <motion.article className="service-card" id="service-design" variants={fadeUp}>
                         <div className="sc-icon-wrap">
                             <div className="sc-icon">
                                 <svg viewBox="0 0 48 48" fill="none">
@@ -123,10 +115,9 @@ export default function Services() {
                         <div className="sc-tech-tags">
                             <span>Figma</span><span>Framer</span><span>Storybook</span><span>Hotjar</span>
                         </div>
-                    </article>
+                    </motion.article>
 
-                    {/* Service 4 */}
-                    <article className="service-card reveal" id="service-automation">
+                    <motion.article className="service-card" id="service-automation" variants={fadeUp}>
                         <div className="sc-icon-wrap">
                             <div className="sc-icon">
                                 <svg viewBox="0 0 48 48" fill="none">
@@ -153,8 +144,8 @@ export default function Services() {
                         <div className="sc-tech-tags">
                             <span>n8n</span><span>Zapier</span><span>Airflow</span><span>Python</span><span>REST APIs</span>
                         </div>
-                    </article>
-                </div>
+                    </motion.article>
+                </motion.div>
             </div>
         </section>
     );

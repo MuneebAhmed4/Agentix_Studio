@@ -1,37 +1,32 @@
-import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { fadeUp, stagger, viewportOnce } from '../utils/animations';
+
+const cardStagger = stagger(0.1);
 
 export default function Industries() {
-    useEffect(() => {
-        const revealEls = document.querySelectorAll('.industries .reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    const siblings = entry.target.parentElement?.querySelectorAll('.reveal');
-                    if (siblings && siblings.length > 1) {
-                        let delay = 0;
-                        siblings.forEach((sib, i) => { if (sib === entry.target) delay = i * 80; });
-                        entry.target.style.transitionDelay = `${delay}ms`;
-                    }
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-        revealEls.forEach(el => observer.observe(el));
-        return () => observer.disconnect();
-    }, []);
-
     return (
         <section className="industries" id="industries" aria-label="Industries we serve">
             <div className="section-container">
-                <div className="section-header reveal">
+                <motion.div
+                    className="section-header"
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
                     <span className="section-tag">Industries We Serve</span>
                     <h2 className="section-title">Built for Forward-Thinking<br /><span className="gradient-text">Organizations</span></h2>
                     <p className="section-sub">We partner with businesses across sectors who are ready to leverage technology for competitive advantage.</p>
-                </div>
+                </motion.div>
 
-                <div className="industries-grid">
-                    <article className="ind-card reveal" id="ind-enterprise">
+                <motion.div
+                    className="industries-grid"
+                    variants={cardStagger}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
+                    <motion.article className="ind-card" id="ind-enterprise" variants={fadeUp}>
                         <div className="ind-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none">
                                 <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.75" />
@@ -45,8 +40,9 @@ export default function Industries() {
                             <li>Legacy system modernization</li>
                             <li>Enterprise AI integration</li>
                         </ul>
-                    </article>
-                    <article className="ind-card reveal" id="ind-startups">
+                    </motion.article>
+
+                    <motion.article className="ind-card" id="ind-startups" variants={fadeUp}>
                         <div className="ind-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none">
                                 <path d="M13 10V3L4 14h7v7l9-11h-7z" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
@@ -59,8 +55,9 @@ export default function Industries() {
                             <li>CTO-as-a-service</li>
                             <li>Technical due diligence support</li>
                         </ul>
-                    </article>
-                    <article className="ind-card reveal" id="ind-sme">
+                    </motion.article>
+
+                    <motion.article className="ind-card" id="ind-sme" variants={fadeUp}>
                         <div className="ind-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24" fill="none">
                                 <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
@@ -73,10 +70,16 @@ export default function Industries() {
                             <li>Customer-facing digital products</li>
                             <li>Data-driven decision systems</li>
                         </ul>
-                    </article>
-                </div>
+                    </motion.article>
+                </motion.div>
 
-                <div className="domain-badges reveal">
+                <motion.div
+                    className="domain-badges"
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
                     <span>FinTech</span>
                     <span>HealthTech</span>
                     <span>E-Commerce</span>
@@ -86,7 +89,7 @@ export default function Industries() {
                     <span>Logistics</span>
                     <span>Analytics</span>
                     <span>AI / SaaS</span>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

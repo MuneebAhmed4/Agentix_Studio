@@ -449,6 +449,26 @@ h6 {
   width: 100%;
 }
 
+.nav-link-active {
+  color: var(--text-primary);
+}
+
+/* Active indicator rendered by Framer Motion layoutId */
+.nav-active-indicator {
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--grad-primary-90);
+  border-radius: 2px;
+}
+
+.mob-link-active {
+  color: var(--text-primary);
+  background: var(--bg-card);
+}
+
 .nav-actions {
   display: flex;
   align-items: center;
@@ -2803,6 +2823,18 @@ h6 {
   .domain-badges {
     justify-content: flex-start;
   }
+}
+
+/* ── Scroll progress bar (Framer Motion) ── */
+.scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #7C3AED, #06B6D4);
+  z-index: 9999;
+  pointer-events: none;
 }
 
 /* ── Custom scrollbar ── */

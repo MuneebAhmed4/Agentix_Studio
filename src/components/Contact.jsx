@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { motion } from 'framer-motion';
 import emailjs from '@emailjs/browser';
+import { fadeUp, slideInLeft, slideInRight, viewportOnce } from '../utils/animations';
 
-// EmailJS credentials from .env
 const EJ_SERVICE = import.meta.env.VITE_EMAILJS_SERVICE_ID;
 const EJ_TEMPLATE = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
 const EJ_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
@@ -12,27 +13,7 @@ export default function Contact() {
     });
     const [errors, setErrors] = useState({});
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitState, setSubmitState] = useState('idle'); // 'idle' | 'success' | 'error'
-
-    useEffect(() => {
-        const revealEls = document.querySelectorAll('.contact .reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    const siblings = entry.target.parentElement?.querySelectorAll('.reveal');
-                    if (siblings && siblings.length > 1) {
-                        let delay = 0;
-                        siblings.forEach((sib, i) => { if (sib === entry.target) delay = i * 80; });
-                        entry.target.style.transitionDelay = `${delay}ms`;
-                    }
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-        revealEls.forEach(el => observer.observe(el));
-        return () => observer.disconnect();
-    }, []);
+    const [submitState, setSubmitState] = useState('idle');
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -57,7 +38,6 @@ export default function Contact() {
         if (!validate()) return;
         setIsSubmitting(true);
         setSubmitState('idle');
-
         const templateParams = {
             from_name: `${formData.fname} ${formData.lname}`,
             from_email: formData.email,
@@ -65,10 +45,8 @@ export default function Contact() {
             service: formData.service,
             budget: formData.budget || 'Not specified',
             message: formData.message,
-            // recipient — must match {{to_email}} in your EmailJS template
             to_email: 'agentixstudio@gmail.com',
         };
-
         try {
             await emailjs.send(EJ_SERVICE, EJ_TEMPLATE, templateParams, EJ_KEY);
             setSubmitState('success');
@@ -85,7 +63,13 @@ export default function Contact() {
         <section className="contact" id="contact" aria-label="Contact and booking">
             <div className="section-container">
                 <div className="contact-grid">
-                    <div className="contact-info reveal">
+                    <motion.div
+                        className="contact-info"
+                        variants={slideInLeft}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={viewportOnce}
+                    >
                         <span className="section-tag">Let's Talk</span>
                         <h2 className="section-title">Start Your<br /><span className="gradient-text">Transformation</span></h2>
                         <p>Tell us about your project and we'll get back to you within 24 hours with next steps.</p>
@@ -151,9 +135,15 @@ export default function Contact() {
                                 </svg>
                             </a>
                         </div>
-                    </div>
+                    </motion.div>
 
-                    <div className="contact-form-wrap reveal">
+                    <motion.div
+                        className="contact-form-wrap"
+                        variants={slideInRight}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={viewportOnce}
+                    >
                         {submitState === 'success' ? (
                             <div className="form-success" id="formSuccess">
                                 <div className="success-icon">
@@ -234,7 +224,14 @@ export default function Contact() {
                                     <textarea id="message" name="message" rows="4" placeholder="Describe your project, goals, timeline, and any specific requirements..." required value={formData.message} onChange={handleChange} className={errors.message ? 'error' : ''}></textarea>
                                     {errors.message && <span className="field-error visible">{errors.message}</span>}
                                 </div>
-                                <button type="submit" className="btn-primary btn-submit" id="form-submit" disabled={isSubmitting}>
+                                <motion.button
+                                    type="submit"
+                                    className="btn-primary btn-submit"
+                                    id="form-submit"
+                                    disabled={isSubmitting}
+                                    whileHover={!isSubmitting ? { y: -2, boxShadow: '0 8px 28px rgba(124,58,237,0.45)' } : {}}
+                                    whileTap={!isSubmitting ? { y: 0, scale: 0.98 } : {}}
+                                >
                                     {isSubmitting ? (
                                         <span className="btn-loading">Sending...</span>
                                     ) : (
@@ -243,10 +240,10 @@ export default function Contact() {
                                             <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
                                         </>
                                     )}
-                                </button>
+                                </motion.button>
                             </form>
                         )}
-                    </div>
+                    </motion.div>
                 </div>
             </div>
         </section>

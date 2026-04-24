@@ -1,37 +1,32 @@
-import { useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { fadeUp, stagger, viewportOnce } from '../utils/animations';
+
+const cardStagger = stagger(0.1);
 
 export default function Blog() {
-    useEffect(() => {
-        const revealEls = document.querySelectorAll('.blog .reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    const siblings = entry.target.parentElement?.querySelectorAll('.reveal');
-                    if (siblings && siblings.length > 1) {
-                        let delay = 0;
-                        siblings.forEach((sib, i) => { if (sib === entry.target) delay = i * 80; });
-                        entry.target.style.transitionDelay = `${delay}ms`;
-                    }
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
-        revealEls.forEach(el => observer.observe(el));
-        return () => observer.disconnect();
-    }, []);
-
     return (
         <section className="blog" id="blog" aria-label="Blog and insights">
             <div className="section-container">
-                <div className="section-header reveal">
+                <motion.div
+                    className="section-header"
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
                     <span className="section-tag">Thought Leadership</span>
                     <h2 className="section-title">Insights from the<br /><span className="gradient-text">Engineering Frontier</span></h2>
                     <p className="section-sub">Stay ahead with our perspectives on AI, automation, SaaS architecture, and enterprise technology.</p>
-                </div>
+                </motion.div>
 
-                <div className="blog-grid">
-                    <article className="blog-card reveal featured-blog" id="blog-1">
+                <motion.div
+                    className="blog-grid"
+                    variants={cardStagger}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
+                    <motion.article className="blog-card featured-blog" id="blog-1" variants={fadeUp}>
                         <div className="blog-cat">AI & Automation</div>
                         <div className="blog-date">February 28, 2026</div>
                         <h3>The Rise of Agentic AI: How Autonomous Agents Are Reshaping Enterprise Operations</h3>
@@ -43,9 +38,9 @@ export default function Blog() {
                             </div>
                             <a href="#" className="blog-read-link" aria-label="Read article: The Rise of Agentic AI">Read Article →</a>
                         </div>
-                    </article>
+                    </motion.article>
 
-                    <article className="blog-card reveal" id="blog-2">
+                    <motion.article className="blog-card" id="blog-2" variants={fadeUp}>
                         <div className="blog-cat">Full-Stack</div>
                         <div className="blog-date">February 14, 2026</div>
                         <h3>Next.js 15 vs Remix: Choosing the Right Framework for Your SaaS Product</h3>
@@ -57,9 +52,9 @@ export default function Blog() {
                             </div>
                             <a href="#" className="blog-read-link" aria-label="Read article: Next.js 15 vs Remix">Read →</a>
                         </div>
-                    </article>
+                    </motion.article>
 
-                    <article className="blog-card reveal" id="blog-3">
+                    <motion.article className="blog-card" id="blog-3" variants={fadeUp}>
                         <div className="blog-cat">Enterprise Tech</div>
                         <div className="blog-date">January 30, 2026</div>
                         <h3>From Chaos to Clarity: Building an AI-Ready Data Infrastructure for Your Business</h3>
@@ -71,12 +66,18 @@ export default function Blog() {
                             </div>
                             <a href="#" className="blog-read-link" aria-label="Read article: AI-Ready Data Infrastructure">Read →</a>
                         </div>
-                    </article>
-                </div>
+                    </motion.article>
+                </motion.div>
 
-                <div className="blog-cta reveal">
+                <motion.div
+                    className="blog-cta"
+                    variants={fadeUp}
+                    initial="hidden"
+                    whileInView="visible"
+                    viewport={viewportOnce}
+                >
                     <a href="#" className="btn-outline">View All Articles →</a>
-                </div>
+                </motion.div>
             </div>
         </section>
     );

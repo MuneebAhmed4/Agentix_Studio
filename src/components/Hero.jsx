@@ -1,29 +1,19 @@
-import { useEffect, useRef } from 'react';
+import { useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { fadeUp, slideInRight, stagger, viewportOnce } from '../utils/animations';
+
+const heroStagger = stagger(0.13);
+
+const statVariant = {
+    hidden: { opacity: 0, y: 16 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.2, 0, 0, 1] } },
+};
 
 export default function Hero() {
     const counterRefs = useRef([]);
     const containerRef = useRef(null);
 
     useEffect(() => {
-        // Reveal animations
-        const revealEls = document.querySelectorAll('.hero .reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                    const siblings = entry.target.parentElement?.querySelectorAll('.reveal');
-                    if (siblings && siblings.length > 1) {
-                        let delay = 0;
-                        siblings.forEach((sib, i) => { if (sib === entry.target) delay = i * 80; });
-                        entry.target.style.transitionDelay = `${delay}ms`;
-                    }
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.1 });
-        revealEls.forEach(el => observer.observe(el));
-
-        // Counter animations
         const counterObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -46,9 +36,8 @@ export default function Hero() {
         }, { threshold: 0.5 });
         counterRefs.current.forEach(el => { if (el) counterObserver.observe(el); });
 
-        // Particles
         const container = containerRef.current;
-        if (container && container.childNodes.length === 0) {
+        if (container) {
             const colors = [
                 'rgba(124,58,237,0.7)',
                 'rgba(6,182,212,0.6)',
@@ -75,10 +64,7 @@ export default function Hero() {
             }
         }
 
-        return () => {
-            observer.disconnect();
-            counterObserver.disconnect();
-        };
+        return () => counterObserver.disconnect();
     }, []);
 
     return (
@@ -88,64 +74,85 @@ export default function Hero() {
                 <div className="hero-orb orb-1"></div>
                 <div className="hero-orb orb-2"></div>
                 <div className="hero-orb orb-3"></div>
-                <div className="particles" id="particles" ref={containerRef}></div>
+                <div className="particles" ref={containerRef}></div>
             </div>
 
             <div className="hero-container">
-                <div className="hero-content">
-                    <div className="hero-badge reveal">
+                {/* Left content — stagger children on mount */}
+                <motion.div
+                    className="hero-content"
+                    variants={heroStagger}
+                    initial="hidden"
+                    animate="visible"
+                >
+                    <motion.div className="hero-badge" variants={fadeUp}>
                         <span className="badge-dot"></span>
                         AI-Powered Digital Transformation
-                    </div>
+                    </motion.div>
 
-                    <h1 className="hero-headline reveal">
+                    <motion.h1 className="hero-headline" variants={fadeUp}>
                         We Build <span className="gradient-text">Intelligent</span><br />
                         Digital Systems<br />
                         <span className="gradient-text-2">That Scale.</span>
-                    </h1>
+                    </motion.h1>
 
-                    <p className="hero-sub reveal">
+                    <motion.p className="hero-sub" variants={fadeUp}>
                         From full-stack applications to enterprise AI agents — Agentix Studio is your end-to-end technology partner, engineering digital products that drive growth and operational excellence.
-                    </p>
+                    </motion.p>
 
-                    <div className="hero-actions reveal">
-                        <a href="#contact" className="btn-primary" id="hero-cta-primary">
+                    <motion.div className="hero-actions" variants={fadeUp}>
+                        <motion.a
+                            href="#contact"
+                            className="btn-primary"
+                            whileHover={{ y: -2, boxShadow: '0 8px 28px rgba(124,58,237,0.45)' }}
+                            whileTap={{ y: 0, scale: 0.98 }}
+                        >
                             <span>Get a Free Strategy Call</span>
                             <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                        </a>
-                        <a href="#work" className="btn-secondary" id="hero-cta-secondary">
+                        </motion.a>
+                        <motion.a
+                            href="#work"
+                            className="btn-secondary"
+                            whileHover={{ borderColor: 'rgba(255,255,255,0.25)', background: 'rgba(255,255,255,0.04)' }}
+                            whileTap={{ scale: 0.98 }}
+                        >
                             <svg viewBox="0 0 24 24" fill="none"><path d="M5 3l14 9-14 9V3z" fill="currentColor" /></svg>
                             View Our Work
-                        </a>
-                    </div>
+                        </motion.a>
+                    </motion.div>
 
-                    <div className="hero-stats reveal">
-                        <div className="stat-item">
+                    <motion.div className="hero-stats" variants={stagger(0.08)} initial="hidden" animate="visible">
+                        <motion.div className="stat-item" variants={statVariant}>
                             <span className="stat-num" data-target="120" ref={el => counterRefs.current[0] = el}>0</span><span className="stat-num">+</span>
                             <span className="stat-label">Projects Delivered</span>
-                        </div>
+                        </motion.div>
                         <div className="stat-divider"></div>
-                        <div className="stat-item">
+                        <motion.div className="stat-item" variants={statVariant}>
                             <span className="stat-num" data-target="98" ref={el => counterRefs.current[1] = el}>0</span><span className="stat-num">%</span>
                             <span className="stat-label">Client Retention</span>
-                        </div>
+                        </motion.div>
                         <div className="stat-divider"></div>
-                        <div className="stat-item">
+                        <motion.div className="stat-item" variants={statVariant}>
                             <span className="stat-num" data-target="7" ref={el => counterRefs.current[2] = el}>0</span><span className="stat-num">+</span>
                             <span className="stat-label">Years of Excellence</span>
-                        </div>
+                        </motion.div>
                         <div className="stat-divider"></div>
-                        <div className="stat-item">
+                        <motion.div className="stat-item" variants={statVariant}>
                             <span className="stat-num" data-target="40" ref={el => counterRefs.current[3] = el}>0</span><span className="stat-num">+</span>
                             <span className="stat-label">Expert Engineers</span>
-                        </div>
-                    </div>
-                </div>
+                        </motion.div>
+                    </motion.div>
+                </motion.div>
 
-                <div className="hero-visual reveal">
+                {/* Right visual — slide in from right */}
+                <motion.div
+                    className="hero-visual"
+                    variants={slideInRight}
+                    initial="hidden"
+                    animate="visible"
+                    transition={{ delay: 0.35, duration: 0.8, ease: [0.2, 0, 0, 1] }}
+                >
                     <div className="hero-dashboard" role="img" aria-label="Agentix Studio AI workflow dashboard">
-
-                        {/* Browser chrome */}
                         <div className="hd-chrome">
                             <div className="hd-dots">
                                 <span className="hd-dot hd-dot-r"></span>
@@ -159,10 +166,7 @@ export default function Hero() {
                             </div>
                         </div>
 
-                        {/* Dashboard body */}
                         <div className="hd-body">
-
-                            {/* Sidebar */}
                             <nav className="hd-sidebar" aria-hidden="true">
                                 <div className="hd-sb-item hd-sb-active">
                                     <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
@@ -182,10 +186,7 @@ export default function Hero() {
                                 </div>
                             </nav>
 
-                            {/* Main content */}
                             <div className="hd-main">
-
-                                {/* Workflow panel */}
                                 <div className="hd-workflow-panel">
                                     <div className="hd-panel-head">
                                         <div className="hd-panel-left">
@@ -198,7 +199,6 @@ export default function Hero() {
                                         </div>
                                     </div>
 
-                                    {/* Nodes */}
                                     <div className="hd-workflow">
                                         <div className="hd-node hd-node-input">
                                             <div className="hd-node-icon">
@@ -206,11 +206,7 @@ export default function Hero() {
                                             </div>
                                             <span>Input</span>
                                         </div>
-
-                                        <div className="hd-connector">
-                                            <div className="hd-flow-dot"></div>
-                                        </div>
-
+                                        <div className="hd-connector"><div className="hd-flow-dot"></div></div>
                                         <div className="hd-node hd-node-ai">
                                             <div className="hd-node-icon">
                                                 <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.4"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.1 3.1l1.4 1.4M11.5 11.5l1.4 1.4M3.1 12.9l1.4-1.4M11.5 4.5l1.4-1.4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/></svg>
@@ -218,11 +214,7 @@ export default function Hero() {
                                             <span>AI Agent</span>
                                             <div className="hd-node-pulse"></div>
                                         </div>
-
-                                        <div className="hd-connector">
-                                            <div className="hd-flow-dot hd-flow-dot-2"></div>
-                                        </div>
-
+                                        <div className="hd-connector"><div className="hd-flow-dot hd-flow-dot-2"></div></div>
                                         <div className="hd-node hd-node-output">
                                             <div className="hd-node-icon">
                                                 <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -231,7 +223,6 @@ export default function Hero() {
                                         </div>
                                     </div>
 
-                                    {/* Activity bars */}
                                     <div className="hd-activity">
                                         <div className="hd-activity-row">
                                             <span>Processing</span>
@@ -251,7 +242,6 @@ export default function Hero() {
                                     </div>
                                 </div>
 
-                                {/* Bottom metric cards */}
                                 <div className="hd-metrics-row">
                                     <div className="hd-metric-card">
                                         <span className="hd-m-value hd-m-purple">1,247</span>
@@ -269,18 +259,22 @@ export default function Hero() {
                                         <span className="hd-m-trend hd-trend-up">↑ 18%</span>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                     </div>
                     <div className="img-glow"></div>
-                </div>
+                </motion.div>
             </div>
 
-            <div className="hero-scroll-indicator">
+            <motion.div
+                className="hero-scroll-indicator"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.4, duration: 0.6 }}
+            >
                 <div className="scroll-dot"></div>
                 <span>Scroll to explore</span>
-            </div>
+            </motion.div>
         </section>
     );
 }
